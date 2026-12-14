@@ -56,6 +56,22 @@
         "status",
         "weekly"
       ]
+    },
+    {
+      "name": "hello-plugin",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/qinghaoliqaq/cancode-plugins",
+        "path": "examples/hello-plugin",
+        "sha": "f4c58d0046f416ec3103097f244a42cb7ecd3475"
+      },
+      "description": "A complete, minimal plugin to copy: one skill and one command, and nothing that runs.",
+      "version": "0.1.0",
+      "author": {
+        "name": "CanCode"
+      },
+      "category": "other",
+      "license": "MIT"
     }
   ]
 }
