@@ -361,6 +361,7 @@ export async function readPlugin({ repo, path = '', ref = '', sha = '' }, { fetc
 
   const archive = await fetch(`https://codeload.github.com/${full}/tar.gz/${commit}`, { headers: agent });
   if (!archive.ok) throw new Error(`GitHub answered ${archive.status} for the files of ${full} at ${commit.slice(0, 12)}.`);
+  if (typeof DecompressionStream === 'undefined') throw new Error('This system is too old to unpack a plugin here. Use the form on the marketplace\'s page instead.');
   const packed = archive.body || new Response(await archive.arrayBuffer()).body;
   const prefix = path ? `${path}/` : '';
   const files = await untar(packed.pipeThrough(new DecompressionStream('gzip')), (name) => {
