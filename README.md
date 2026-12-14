@@ -75,6 +75,9 @@ is taken off the list.
   pull request lists the plugin and closes the issue.
 - Before merging, read the plugin at the commit the pull request links to, and above all what
   it puts under "For the reviewer to read": every hook, MCP server and shell part.
+- The Validate check of such a pull request does not start by itself, because a workflow opened
+  the pull request; approve it on the pull request's page if you want it run. The submission
+  check has already held the plugin against the same rules.
 - Each pull request adds to the end of the list, so after one is merged another that was open
   will conflict. Run the Submission workflow by hand (Actions → Submission → Run workflow, with
   the issue's number): it rebuilds the branch on the list as it now stands.

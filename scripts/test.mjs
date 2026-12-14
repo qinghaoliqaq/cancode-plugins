@@ -237,6 +237,7 @@ try {
       if (method === 'POST' && at === '/git/commits') return ok({ sha: (world.commits.c1 = data) && 'c1' });
       if (method === 'POST' && at === '/git/refs') return ok((world.refs[data.ref.replace('refs/', '')] = data.sha));
       if (method === 'PATCH' && at.startsWith('/git/refs/')) return ok((world.refs[at.slice(10)] = data.sha));
+      if (method === 'DELETE' && at.startsWith('/git/refs/')) return ok(delete world.refs[at.slice(10)], 204);
       if (method === 'GET' && at.startsWith('/pulls?')) return ok(world.pulls.filter((p) => p.state === 'open' && (!at.includes('head=') || at.includes(encodeURIComponent(`qinghaoliqaq:${p.head}`)))).map((p) => ({ ...p, head: { ref: p.head } })));
       if (method === 'POST' && at === '/pulls') return ok(world.pulls[world.pulls.push({ number: 8, state: 'open', ...data }) - 1]);
       if (method === 'PATCH' && at.startsWith('/pulls/')) return ok({ ...Object.assign(world.pulls.find((p) => p.number === Number(at.split('/').pop())), data) });
@@ -302,8 +303,10 @@ try {
     ];
     for (const body of [form({ commit: bad }), form({ repository: 'dev/other' }), 'not a form at all']) {
       const failing = repository({ body, pulls: pulls() });
+      Object.assign(failing.refs, { 'heads/submit/note-taker': 'x', 'heads/submit/other': 'y' });
       await submit(failing);
       assert.deepEqual(failing.pulls.map((p) => p.state), ['closed', 'open', 'open'], body.slice(0, 40));
+      assert.deepEqual(Object.keys(failing.refs), ['heads/main', 'heads/submit/other'], 'its branch goes with it');
     }
   });
 

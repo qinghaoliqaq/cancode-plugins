@@ -89,6 +89,7 @@ export async function run({ repository, issueNumber, api, options = {}, log = co
     for (const pull of proposed) {
       await need('POST', `${base}/issues/${pull.number}/comments`, { body: `#${issueNumber} was edited and no longer passes the checks.` });
       await need('PATCH', `${base}/pulls/${pull.number}`, { state: 'closed' });
+      await api('DELETE', `${base}/git/refs/heads/${pull.head.ref}`);
     }
     await comment(report({ title, errors, notes: [], ...more }));
     await label(LABELS.fix, LABELS.ready);
