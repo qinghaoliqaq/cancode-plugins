@@ -1,0 +1,8 @@
+{
+  "name": "weekly-report",
+  "version": "0.1.0",
+  "description": "Write a weekly report from what was actually done: your notes, the folder's changes and its git history.",
+  "author": { "name": "CanCode" },
+  "license": "MIT",
+  "keywords": ["report", "status", "weekly"]
+}

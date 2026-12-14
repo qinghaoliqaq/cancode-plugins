@@ -1,0 +1,8 @@
+{
+  "name": "meeting-minutes",
+  "version": "0.1.0",
+  "description": "Turn meeting notes or a transcript into one page of minutes: decisions, action items with owners, open questions.",
+  "author": { "name": "CanCode" },
+  "license": "MIT",
+  "keywords": ["meetings", "minutes", "action-items"]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "cancode",
+  "owner": {
+    "name": "CanCode"
+  },
+  "metadata": {
+    "description": "Plugins for CanCode. Each one is read before it is listed, and listed at the commit that was read.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "plugin-builder",
+      "source": "./plugins/plugin-builder",
+      "description": "Make a plugin, check it against the Cancode marketplace's rules, and get it ready to submit.",
+      "version": "0.1.0",
+      "author": { "name": "CanCode" },
+      "category": "development",
+      "license": "MIT",
+      "keywords": ["plugins", "skills", "commands", "marketplace"]
+    },
+    {
+      "name": "meeting-minutes",
+      "source": "./plugins/meeting-minutes",
+      "description": "Turn meeting notes or a transcript into one page of minutes: decisions, action items with owners, open questions.",
+      "version": "0.1.0",
+      "author": { "name": "CanCode" },
+      "category": "productivity",
+      "license": "MIT",
+      "keywords": ["meetings", "minutes", "action-items"]
+    },
+    {
+      "name": "weekly-report",
+      "source": "./plugins/weekly-report",
+      "description": "Write a weekly report from what was actually done: your notes, the folder's changes and its git history.",
+      "version": "0.1.0",
+      "author": { "name": "CanCode" },
+      "category": "productivity",
+      "license": "MIT",
+      "keywords": ["report", "status", "weekly"]
+    }
+  ]
+}

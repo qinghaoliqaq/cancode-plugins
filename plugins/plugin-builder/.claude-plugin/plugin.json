@@ -1,0 +1,8 @@
+{
+  "name": "plugin-builder",
+  "version": "0.1.0",
+  "description": "Make a plugin, check it against the Cancode marketplace's rules, and get it ready to submit.",
+  "author": { "name": "CanCode" },
+  "license": "MIT",
+  "keywords": ["plugins", "skills", "commands", "marketplace"]
+}
