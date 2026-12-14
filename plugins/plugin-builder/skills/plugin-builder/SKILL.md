@@ -91,7 +91,9 @@ the README must say what each one does:
 3. Every skill has `name` and `description`; every command has `description`.
 4. No keys, tokens or passwords in any file. No code that is hidden, packed, or fetched when it
    runs. Nothing is sent anywhere the README does not name.
-5. It is listed at one commit. A new version is a new submission with the new commit.
+5. It is listed at one commit, which is on the repository's default branch. A new version is a
+   new submission with the new commit and a later version number.
+6. No file over 1 MB, and no symbolic links.
 
 ## Trying it
 
@@ -101,8 +103,14 @@ repository). Start a new chat: skills are read by new chats, and commands appear
 
 ## Submitting
 
-Open a pull request on the marketplace's repository that adds one entry to
-`.claude-plugin/marketplace.json`:
+In CanCode, open Plugins, press Add, and choose "Publish a plugin…". Paste the repository's
+address: CanCode checks the plugin against these rules, and then opens the submission in the
+browser, filled in, for the author to send from their own GitHub account. Without CanCode, the
+marketplace's repository has a "Submit a plugin" form under New issue.
+
+The submission is checked again there, and a comment says what was found. When it passes, a pull
+request is opened that adds this entry to `.claude-plugin/marketplace.json`, for a maintainer to
+read and merge:
 
 ```json
 {

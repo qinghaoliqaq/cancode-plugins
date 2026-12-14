@@ -1,0 +1,7 @@
+{
+  "name": "hello-plugin",
+  "version": "0.1.0",
+  "description": "A complete, minimal plugin to copy: one skill and one command, and nothing that runs.",
+  "author": { "name": "CanCode" },
+  "license": "MIT"
+}

@@ -1,0 +1,46 @@
+name: Submit a plugin
+description: List your plugin in the Cancode marketplace, or update one that is listed.
+title: "Submit: "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CanCode fills this in for you: **Plugins → Add → Publish a plugin…**
+
+        The plugin is checked as soon as you send this, and a comment here says what was found.
+        When the checks pass, a person reads the plugin at the commit you give before it is listed.
+  - type: input
+    id: repository
+    attributes:
+      label: Repository
+      description: The public GitHub repository the plugin is in, as owner/name.
+      placeholder: owner/name
+    validations:
+      required: true
+  - type: input
+    id: folder
+    attributes:
+      label: Folder
+      description: The plugin's folder inside the repository. Leave empty when the repository itself is the plugin.
+      placeholder: plugins/my-plugin
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: The full 40-character commit to list, on the default branch. Leave empty for its newest commit.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - development
+        - productivity
+        - writing
+        - data
+        - design
+        - research
+        - automation
+        - other
+    validations:
+      required: true
