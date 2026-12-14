@@ -100,6 +100,7 @@ try {
     // The token goes to the API, never to the host that serves the files.
     assert.ok(asked.filter((a) => a.url.includes('api.github.com')).every((a) => a.headers.authorization === 'Bearer t'));
     assert.ok(asked.filter((a) => a.url.includes('codeload')).every((a) => !a.headers.authorization));
+    assert.ok(asked.every((a) => a.headers['user-agent']), 'every request says who is asking');
     assert.ok(!asked.some((a) => a.url.includes('/compare/')), 'the default branch\'s own tip needs no comparing');
   });
 
@@ -119,8 +120,9 @@ try {
     assert.match(await message({ repo: 'dev/notes' }, { isPrivate: true }), /is private/);
     assert.match(await message({ repo: 'dev/notes', path: 'plugins/none' }, { tip: good }), /has no folder plugins\/none/);
     assert.match(await message({ repo: 'dev/notes', sha: 'e'.repeat(40) }), /has no commit eeeeeeeeeeee/);
-    const limited = await readPlugin({ repo: 'dev/notes' }, { fetch: async () => json({ message: 'rate limit' }, 403) }).catch((error) => error.message);
-    assert.match(limited, /too many requests/);
+    const spent = new Response('{}', { status: 403, headers: { 'x-ratelimit-remaining': '0' } });
+    assert.match(await readPlugin({ repo: 'dev/notes' }, { fetch: async () => spent }).catch((error) => error.message), /too many requests/);
+    assert.match(await readPlugin({ repo: 'dev/notes' }, { fetch: async () => json({}, 403) }).catch((error) => error.message), /GitHub answered 403 for dev\/notes/);
   });
 
   // -------------------------------------------------------------- the rules
@@ -235,9 +237,9 @@ try {
       if (method === 'POST' && at === '/git/commits') return ok({ sha: (world.commits.c1 = data) && 'c1' });
       if (method === 'POST' && at === '/git/refs') return ok((world.refs[data.ref.replace('refs/', '')] = data.sha));
       if (method === 'PATCH' && at.startsWith('/git/refs/')) return ok((world.refs[at.slice(10)] = data.sha));
-      if (method === 'GET' && at.startsWith('/pulls?')) return ok(world.pulls.filter((p) => p.state === 'open' && at.includes(encodeURIComponent(`qinghaoliqaq:${p.head}`))));
+      if (method === 'GET' && at.startsWith('/pulls?')) return ok(world.pulls.filter((p) => p.state === 'open' && (!at.includes('head=') || at.includes(encodeURIComponent(`qinghaoliqaq:${p.head}`)))).map((p) => ({ ...p, head: { ref: p.head } })));
       if (method === 'POST' && at === '/pulls') return ok(world.pulls[world.pulls.push({ number: 8, state: 'open', ...data }) - 1]);
-      if (method === 'PATCH' && at.startsWith('/pulls/')) return ok(Object.assign(world.pulls.find((p) => p.number === Number(at.split('/').pop())), data));
+      if (method === 'PATCH' && at.startsWith('/pulls/')) return ok({ ...Object.assign(world.pulls.find((p) => p.number === Number(at.split('/').pop())), data) });
       if (method === 'POST' && /^\/issues\/\d+\/comments$/.test(at)) return ok({});
       throw new Error(`not stood in for: ${method} ${url}`);
     };
@@ -291,9 +293,18 @@ try {
     assert.deepEqual([result.pull, world.pulls.length, world.pulls[0].title, world.refs['heads/submit/note-taker']], [5, 1, 'Update note-taker to 1.2.0', 'c1']);
     assert.deepEqual(JSON.parse(Buffer.from(world.blobs.b1, 'base64').toString()).plugins.map((p) => `${p.name} ${p.version}`), ['weekly-report 0.1.0', 'note-taker 1.2.0']);
 
-    const failing = repository({ body: form({ commit: bad }), pulls: [{ number: 5, state: 'open', head: 'submit/note-taker' }] });
-    await submit(failing);
-    assert.equal(failing.pulls[0].state, 'closed');
+    // Whatever the edit broke, even the plugin's name or the repository itself, what this issue
+    // proposed before is closed; other submissions' pull requests, and people's own, are not.
+    const pulls = () => [
+      { number: 5, state: 'open', head: 'submit/note-taker', body: 'text\n\nCloses #7' },
+      { number: 6, state: 'open', head: 'submit/other', body: 'Closes #70' },
+      { number: 9, state: 'open', head: 'someone/patch', body: 'Closes #7' },
+    ];
+    for (const body of [form({ commit: bad }), form({ repository: 'dev/other' }), 'not a form at all']) {
+      const failing = repository({ body, pulls: pulls() });
+      await submit(failing);
+      assert.deepEqual(failing.pulls.map((p) => p.state), ['closed', 'open', 'open'], body.slice(0, 40));
+    }
   });
 
   await check('words from a plugin stay words: no @name, link or fence of theirs reaches the page', async () => {

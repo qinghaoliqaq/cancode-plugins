@@ -84,6 +84,12 @@ export async function run({ repository, issueNumber, api, options = {}, log = co
   };
   const openPulls = async (branch) => need('GET', `${base}/pulls?state=open&head=${encodeURIComponent(`${repository.split('/')[0]}:${branch}`)}`);
   const refuse = async (title, errors, more = {}) => {
+    // What an earlier, passing state of this issue proposed no longer stands.
+    const proposed = (await need('GET', `${base}/pulls?state=open&per_page=100`)).filter((pull) => pull.head?.ref?.startsWith('submit/') && new RegExp(`^Closes #${issueNumber}$`, 'm').test(pull.body || ''));
+    for (const pull of proposed) {
+      await need('POST', `${base}/issues/${pull.number}/comments`, { body: `#${issueNumber} was edited and no longer passes the checks.` });
+      await need('PATCH', `${base}/pulls/${pull.number}`, { state: 'closed' });
+    }
     await comment(report({ title, errors, notes: [], ...more }));
     await label(LABELS.fix, LABELS.ready);
     log(`#${issueNumber}: ${errors.length} problem(s)`);
@@ -111,14 +117,7 @@ export async function run({ repository, issueNumber, api, options = {}, log = co
   const title = `${name}${version} · ${plugin.repo} at ${plugin.sha.slice(0, 7)}`;
   const branch = `submit/${entry?.name || 'unnamed'}`;
 
-  if (errors.length || !entry) {
-    // What an earlier, passing commit proposed no longer stands.
-    for (const pull of entry ? await openPulls(branch) : []) {
-      await need('POST', `${base}/issues/${pull.number}/comments`, { body: `#${issueNumber} was edited and no longer passes the checks.` });
-      await need('PATCH', `${base}/pulls/${pull.number}`, { state: 'closed' });
-    }
-    return refuse(title, errors, { holds, by });
-  }
+  if (errors.length || !entry) return refuse(title, errors, { holds, by });
 
   // The list with this plugin in it, as one commit on top of the list as it is now. The branch is
   // moved to that commit in one step, so a pull request already open never sees an empty branch.

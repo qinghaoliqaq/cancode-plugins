@@ -327,9 +327,12 @@ export async function untar(stream, inside, { maxFiles = 2000, maxUnpacked = 400
 // sha, onDefaultBranch, files }. With no sha, the newest commit of `ref` (or of the default
 // branch) is the one read. `headers` go to api.github.com only (a token, in the marketplace's check).
 export async function readPlugin({ repo, path = '', ref = '', sha = '' }, { fetch = globalThis.fetch, headers = {} } = {}) {
+  // GitHub's API refuses a request that does not say who is asking, and CanCode's window does not say by itself.
+  const agent = { 'user-agent': 'cancode-plugins' };
   const api = async (url, accept = 'application/vnd.github+json') => {
-    const response = await fetch(`https://api.github.com${url}`, { headers: { accept, 'x-github-api-version': '2022-11-28', ...headers } });
-    if (response.status === 403 || response.status === 429) throw new Error('GitHub is not answering just now (too many requests from this address). Try again in a while.');
+    const response = await fetch(`https://api.github.com${url}`, { headers: { accept, 'x-github-api-version': '2022-11-28', ...agent, ...headers } });
+    const spent = response.status === 429 || (response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0');
+    if (spent) throw new Error('GitHub is not answering just now (too many requests from this address). Try again in a while.');
     return response;
   };
   const about = await api(`/repos/${repo}`);
@@ -356,7 +359,7 @@ export async function readPlugin({ repo, path = '', ref = '', sha = '' }, { fetc
     onDefaultBranch = compared.ok && ['identical', 'behind'].includes((await compared.json()).status);
   }
 
-  const archive = await fetch(`https://codeload.github.com/${full}/tar.gz/${commit}`);
+  const archive = await fetch(`https://codeload.github.com/${full}/tar.gz/${commit}`, { headers: agent });
   if (!archive.ok) throw new Error(`GitHub answered ${archive.status} for the files of ${full} at ${commit.slice(0, 12)}.`);
   const packed = archive.body || new Response(await archive.arrayBuffer()).body;
   const prefix = path ? `${path}/` : '';
@@ -369,7 +372,8 @@ export async function readPlugin({ repo, path = '', ref = '', sha = '' }, { fetc
 }
 
 // Everything that is checked before a plugin is put forward: reads it, and holds it against the
-// rules and the list. Returns { plugin, manifest, entry, errors, notes, holds, replaces }.
+// rules and the list. Returns { plugin, manifest, entry, errors, notes, holds, replaces, listed }:
+// `listed` is the entry this one would update, or null for a plugin that is new to the list.
 export async function checkSubmission({ repo, path = '', ref = '', sha = '', category = '' }, plugins, options) {
   const plugin = await readPlugin({ repo, path, ref, sha }, options);
   const { manifest, errors, notes, holds } = checkPlugin(plugin.files);
@@ -383,5 +387,5 @@ export async function checkSubmission({ repo, path = '', ref = '', sha = '', cat
     errors.push(...against.errors);
     replaces = against.replaces;
   }
-  return { plugin, manifest, entry, errors, notes, holds, replaces };
+  return { plugin, manifest, entry, errors, notes, holds, replaces, listed: replaces >= 0 ? plugins[replaces] : null };
 }
