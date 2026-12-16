@@ -24,6 +24,7 @@ commit that was read.
 | [plugin-builder](plugins/plugin-builder) | Make a plugin, check it against this marketplace's rules, and get it ready to submit. `/new-plugin`, `/check-plugin` |
 | [meeting-minutes](plugins/meeting-minutes) | Turn meeting notes or a transcript into one page of minutes: decisions, action items with owners, open questions. `/minutes` |
 | [weekly-report](plugins/weekly-report) | Write a weekly report from what was actually done: your notes, the folder's changes and its git history. `/weekly` |
+| [end-to-end-testing](plugins/end-to-end-testing) | Test an app the way a user would: click through each case with Computer Use, check what the window shows, and write a report with evidence. `/e2e`, `/e2e-plan`, `/e2e-retest` |
 
 ## Publish your plugin
 

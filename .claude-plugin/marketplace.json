@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Plugins for CanCode. Each one is read before it is listed, and listed at the commit that was read.",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
@@ -55,6 +55,23 @@
         "report",
         "status",
         "weekly"
+      ]
+    },
+    {
+      "name": "end-to-end-testing",
+      "source": "./plugins/end-to-end-testing",
+      "description": "Test an app the way a user would: click through each case with Computer Use, check what the window shows, and write a report with evidence.",
+      "version": "0.1.0",
+      "author": {
+        "name": "CanCode"
+      },
+      "category": "development",
+      "license": "MIT",
+      "keywords": [
+        "testing",
+        "e2e",
+        "qa",
+        "computer-use"
       ]
     }
   ]
