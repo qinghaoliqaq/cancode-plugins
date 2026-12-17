@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Plugins for CanCode. Each one is read before it is listed, and listed at the commit that was read.",
-    "version": "0.3.1"
+    "version": "0.3.2"
   },
   "plugins": [
     {
@@ -61,7 +61,7 @@
       "name": "end-to-end-testing",
       "source": "./plugins/end-to-end-testing",
       "description": "Test a website or an app the way a user would: click through each case in the browser with Computer Use, check what the page shows, and write a report with evidence.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "author": {
         "name": "CanCode"
       },
@@ -73,7 +73,8 @@
         "qa",
         "web",
         "browser",
-        "computer-use"
+        "computer-use",
+        "playwright"
       ]
     }
   ]

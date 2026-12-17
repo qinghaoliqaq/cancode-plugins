@@ -39,6 +39,10 @@ In Claude Code, where it uses that app's own computer-use tools:
   cases first.
 - **`/e2e-plan [site, app or feature]`**: writes a plan to `e2e/plans/` without running it.
 - **`/e2e-retest [report file]`**: runs again what failed or was blocked in a report.
+- **`/e2e-script [report or plan file]`**: turns a run of a website into a Playwright test, so
+  the cases run again in seconds, in CI, without a model. Controls are found by their role and
+  name as the run saw them (`getByRole('button', { name: 'Add' })`), the same names a screen
+  reader uses, so the test does not break on a changed CSS class.
 
 Plans are Markdown files in `e2e/plans/`, reports in `e2e/reports/`. An example plan is in
 [`skills/end-to-end-testing/example-plan.md`](skills/end-to-end-testing/example-plan.md).
@@ -61,6 +65,9 @@ With your site running, and your own address and words in place of these:
   test and in every permission mode. A plan with many such steps needs you nearby.
 - Run plans that change things against a test copy of the site with a test account. The skill asks
   which copy it is before a run that creates, sends or deletes.
+- A failed step comes with a picture of the window, saved beside the report
+  (`e2e/reports/<report>/<case>-<step>.png`). That needs a CanCode that has Computer Use's
+  `save`; without it, the report has the words only.
 - It sees what a user sees. Errors in the console, failed requests and speed are not covered.
 - What a run costs, measured with a text model on a four-case plan for a small site: about three
   minutes, 27 tool calls, some 370,000 tokens read and 5,500 written. Most of what is read is the
@@ -81,10 +88,12 @@ With your site running, and your own address and words in place of these:
 - `/e2e [计划文件、步骤，或要测什么]`：执行测试；只给目标时会先写出用例。
 - `/e2e-plan [网站、应用或功能]`：只写测试计划（存到 `e2e/plans/`），不执行。
 - `/e2e-retest [报告文件]`：只重跑报告里失败和受阻的用例。
+- `/e2e-script [报告或计划文件]`：把一次网站测试转成 Playwright 脚本，之后在 CI 里几秒跑完，不再需要模型；按控件的角色和名字定位（与读屏软件用的一致），不怕 CSS 改动。
 - 结论分四种：通过、失败、受阻（没法执行，不代表网站有问题）、跳过。报告存到 `e2e/reports/`。
 - 只在被测网站所在的标签页里操作，不碰你的其他标签页。
 - 发送、删除、支付、发布、提交这类步骤，CanCode 每次都会先问你，测试时也一样。
 - 会改动数据的计划请在测试环境、用测试账号执行。
+- 失败的那一步会附一张窗口截图，存在报告旁边（`e2e/reports/<报告名>/<用例>-<步骤>.png`）；需要带 Computer Use 截图保存功能的新版 CanCode。
 - 它看到的是用户能看到的内容；控制台报错、失败的网络请求和速度不在范围内。
 - 它比脚本慢（每一步都是模型的一轮），适合冒烟测试、验收和修复后的复测。实测一个小网站的 4 个用例：
   约 3 分钟、27 次工具调用、读入约 37 万 token、写出约 5500 token。

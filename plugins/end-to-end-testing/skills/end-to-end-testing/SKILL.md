@@ -1,6 +1,6 @@
 ---
 name: end-to-end-testing
-description: Use when the user asks to test a website, a web app or a desktop app end to end by operating it as a user would. Covers running a test plan, a smoke, acceptance or regression test, clicking through a flow to check it, re-testing after a fix, and writing such a test plan (端到端测试, E2E, 冒烟测试, 验收测试, 回归测试, 走一遍流程, 点一遍).
+description: Use when the user asks to test a website, a web app or a desktop app end to end by operating it as a user would. Covers running a test plan, a smoke, acceptance or regression test, clicking through a flow to check it, re-testing after a fix, writing such a test plan, and turning a run into a Playwright test (端到端测试, E2E, 冒烟测试, 验收测试, 回归测试, 走一遍流程, 点一遍, 生成 Playwright 脚本).
 ---
 
 # End-to-end testing
@@ -97,6 +97,8 @@ Take the cases in order. For each one:
      seconds waited.
    - Still not there: the step failed. Keep what was expected and what the window shows instead,
      word for word. `read` a long text before quoting it.
+   - Failed, or blocked in the app: keep a picture of the window as it is now, before doing
+     anything else (see "Pictures" below).
 4. The first failed step ends the case. Do not try the step another way to make it pass. If you
    notice that another way works (the menu, where the button did nothing), put that in the note:
    the step as written still failed.
@@ -107,6 +109,16 @@ Take the cases in order. For each one:
    screen. If that cannot be done, the cases that need it are skipped.
 
 A failed or blocked case does not end the run: go on with the next case that does not need it.
+
+### Pictures
+
+A person checking a failure looks for a picture first. When a step fails, or a case is blocked by
+what the app shows (an error page, a missing control), keep a picture of the window at once, while
+it still shows it: `computer_use` with `save` and `file`
+`e2e/reports/<report name>/<case>-<step>.png` (the report's file name without `.md`, so
+`2026-12-17-0930-tasks/3-2.png`). One picture per failed step is enough: not one for every step.
+Link it in the report under that case. If the tool has no `save`, or saving is declined, go on
+without: the words you kept are the evidence.
 
 ### Verdicts
 
@@ -169,6 +181,7 @@ Result: <n> passed, <n> failed, <n> blocked, <n> skipped, of <n> cases
 - Expected: <the expected result>
 - Seen: "<what the window showed, word for word>"
 - To reproduce: <the shortest way there from the start state>
+- Picture: [<case>-<step>.png](<report name>/<case>-<step>.png) <leave out if none>
 - Note: <a way round it that works, a dialog that came up, a likely cause if you happened to
   see one; leave out if none>
 
@@ -177,6 +190,7 @@ Result: <n> passed, <n> failed, <n> blocked, <n> skipped, of <n> cases
 ### <number>. <case title>
 - Why: <what was in the way>
 - Needs: <what would let it run>
+- Picture: <as above, when the window showed what was in the way>
 
 ## Skipped
 - <number>. <case title>: <why>
@@ -246,3 +260,55 @@ Given an earlier report: run again only its failed and blocked cases, from the s
 fresh start state. Write a new report that names the one it follows and says for each case: still
 fails, now passes, or still blocked. Say that the cases that passed before were not run again,
 unless the user asked for the whole plan.
+
+## Exporting a Playwright test
+
+A run by hand is slow. The same case as a Playwright test runs in seconds, in CI, without a
+model. Export is for a website only, and it goes by a plan and the report of a run through it:
+what the window showed in that run is what the test looks for.
+
+**What goes in.** Cases the report has as passed, and those that failed: a failed case becomes a
+test that fails until the bug is fixed (say so in a comment above it). Blocked and skipped cases
+are left out: nothing was seen to go by. Never invent a control or a text the run did not see.
+
+**Where.** In the project's own Playwright folder if it has one (`testDir` in
+`playwright.config.*`), else `e2e/playwright/<plan name>.spec.ts`. One file per plan, one
+`test` per case, named by the case's number and title.
+
+**The address and the start.** `const BASE_URL = process.env.E2E_BASE_URL ?? '<the plan's
+address>';` and `await page.goto(BASE_URL)` first in each test. Every Playwright test starts in a
+fresh browser with nothing stored, so a case that needs another (`Needs: case 1`) does that
+case's steps first, through a small function, rather than counting on the order. A password
+comes from `process.env.E2E_PASSWORD`, never written in the file.
+
+**The window's words in Playwright.** The list gives a control's role, then its name in quotes;
+use the name exactly, with `exact: true`:
+
+| In the list | In the test |
+|---|---|
+| `button "Add"` | `page.getByRole('button', { name: 'Add', exact: true })` |
+| `link`, `checkbox`, `heading`, `list`, `tab`, `slider` | the same role word: `getByRole('link', …)` |
+| `text field`, `text area` | `getByRole('textbox', …)`; `search field`: `'searchbox'` |
+| `radio button`, `popup` or `combo box`, `menu item` | `'radio'`, `'combobox'`, `'menuitem'` |
+| `text "Nothing to do"` | `page.getByText('Nothing to do', { exact: true })` |
+
+A control the list showed without a name has no sure locator: leave `// TODO:` with what it is
+and where, not a CSS selector made up for it.
+
+**Steps.** fill: `.fill('…')`. A text typed with Return at the end: `.fill('…')` then
+`.press('Enter')`. click: `.click()`. Return in a field: `.press('Enter')`. cmd+R:
+`await page.reload()`. cmd+[: `await page.goBack()`. Escape: `await page.keyboard.press('Escape')`.
+
+**Expected results**, one `expect` each, in the plan's order: shown:
+`await expect(…).toBeVisible()`; a quoted text: `toHaveText('…')` on what showed it, or
+`getByText('…', { exact: true })` to be visible; a field's value: `toHaveValue('…')`; ticked:
+`toBeChecked()` (`not.toBeChecked()` for not); the cursor in a field: `toBeFocused()`; how
+many rows: `toHaveCount(n)`; gone: `toHaveCount(0)`.
+
+**Run it** when the project has Playwright: `npx playwright test <file>`. The passed cases must
+pass, and the failed ones fail at the same step. A test that disagrees with the report is a fault
+in the test: fix it from what the error says it found, run again, twice at most, then leave a
+`// TODO:` saying what is wrong. If the project has no Playwright, do not install it (that
+downloads browsers): give the command that would, `npm init playwright@latest`.
+
+Finish with the file's path, the cases in it, and how each did against the report.
