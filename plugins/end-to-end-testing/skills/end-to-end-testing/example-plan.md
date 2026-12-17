@@ -1,6 +1,6 @@
 # Tasks list: end-to-end plan
 
-An example of the format, for a made-up web app. Copy its shape, not its steps.
+An example of the format, for a made-up website. Copy its shape, not its steps.
 
 - App: http://localhost:3000
 - Browser: Safari

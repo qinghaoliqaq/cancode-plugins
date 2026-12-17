@@ -1,8 +1,8 @@
 {
   "name": "end-to-end-testing",
-  "version": "0.1.0",
-  "description": "Test an app the way a user would: click through each case with Computer Use, check what the window shows, and write a report with evidence.",
+  "version": "0.2.0",
+  "description": "Test a website or an app the way a user would: click through each case in the browser with Computer Use, check what the page shows, and write a report with evidence.",
   "author": { "name": "CanCode" },
   "license": "MIT",
-  "keywords": ["testing", "e2e", "qa", "computer-use"]
+  "keywords": ["testing", "e2e", "qa", "web", "browser", "computer-use"]
 }

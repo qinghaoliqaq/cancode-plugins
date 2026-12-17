@@ -1,5 +1,5 @@
 ---
-description: Run an end-to-end test in the app with Computer Use, and report what passed and failed
+description: Run an end-to-end test of a website or an app with Computer Use, and report what passed and failed
 argument-hint: [plan file, steps, or what to test]
 ---
 
@@ -12,6 +12,6 @@ says. Nothing: list the plans in `e2e/plans/` and ask which one to run. In every
 the skill asks for before the first step (which copy of the app this is, the start state, signing
 in) before acting in the app.
 
-Operate the real app with Computer Use. If Computer Use is not available, say so and stop rather
+Operate the real website or app with Computer Use. If Computer Use is not available, say so and stop rather
 than testing some other way. Finish with the result line, each failure with what was expected and
 what was seen, and the report's path.

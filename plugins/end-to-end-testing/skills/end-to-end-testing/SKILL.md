@@ -1,11 +1,12 @@
 ---
 name: end-to-end-testing
-description: Use when the user asks to test an app or a web page end to end by operating it as a user would. Covers running a test plan, a smoke, acceptance or regression test, clicking through a flow to check it, re-testing after a fix, and writing such a test plan (端到端测试, E2E, 冒烟测试, 验收测试, 回归测试, 走一遍流程, 点一遍).
+description: Use when the user asks to test a website, a web app or a desktop app end to end by operating it as a user would. Covers running a test plan, a smoke, acceptance or regression test, clicking through a flow to check it, re-testing after a fix, and writing such a test plan (端到端测试, E2E, 冒烟测试, 验收测试, 回归测试, 走一遍流程, 点一遍).
 ---
 
 # End-to-end testing
 
-An end-to-end test operates the real app as a user would and checks what the user would see.
+An end-to-end test operates the real thing as a user would (most often a website in a browser,
+sometimes a desktop app) and checks what the user would see.
 Its whole worth is that its verdicts are true. A pass that was not seen, or a failure that was
 the test's own fault, is worse than no test. Every verdict rests on something the window showed
 after a step.
@@ -17,10 +18,11 @@ after a step.
   say so and stop: no verdicts, no report. Reading the code, fetching the page with a web tool
   or calling the API is not an end-to-end test: never give results from those as if the app had
   been operated.
-- **The app under test.** A Mac app, opened by name; or a web app, opened by its address in a
-  browser window (a web page is tested in the browser with Computer Use, not fetched). If it is
-  the project's own app and must be started first, start it the way the project says (its README,
-  its package scripts), and at the end stop only what you started.
+- **What is tested.** Most often a website, opened by its address in a browser window and used
+  there with Computer Use, as a user would (see "Testing a website"). Sometimes a Mac app, opened
+  by name. If it is the project's own site or app and must be started first (a dev server), start
+  it the way the project says (its README, its package scripts), and at the end stop only what
+  you started.
 - **The cases.** A plan file, steps in the user's message, or cases you write first from a goal
   (see "Writing a plan").
 
@@ -42,12 +44,41 @@ Settle these from the plan, or by asking once, with everything in one question:
 3. **Signing in.** Ask the user to sign in to the test account before the run, or to give the test
    account in the chat. Never take a password from a file, and never use the user's own account
    for a test that changes things.
-4. **A web app's browser.** The one the plan or the user names; if neither does, ask. Open the
-   browser by its name, press cmd+L, type the address and press Return. Stay on the app under
-   test: do not follow links that leave it unless a case says so.
+4. **A website's browser.** The one the plan or the user names; if neither does, ask.
 
 Then tell the user in one line that the run works in the app's window for a while, that they
 should leave the mouse and keyboard alone meanwhile, and that Esc stops it.
+
+## Testing a website
+
+The browser is the app you work in; the website is what you test.
+
+- **Getting there.** Open the browser by its name. Find its address field in the list (in Chrome,
+  "Address and search bar"), `fill` it with the whole address, press Return, then look. Filling
+  the field by its number is the sure way; text typed after cmd+L is not always taken as an
+  address. The page is in the list under "web page", like any window: its fields, buttons, links
+  and text have numbers. Before the first case, check the address or the page's title: a run on
+  the wrong page is worthless.
+- **A page that is not in the list.** If the browser's own toolbar and tabs are listed but nothing
+  of the page is, even after waiting and looking again, the page cannot be read: every case is
+  blocked. Say so, and that an older CanCode cannot read pages in Chrome (updating CanCode is the
+  fix); do not guess at what the page shows.
+- **Loading.** After a click that goes to another page, a form that is sent or a reload, the page
+  may not be there yet when the answer comes. Wait and look again before deciding.
+- **Long pages.** What is further down may need scrolling to. If the list was cut short, scroll
+  and look again rather than concluding that something is missing.
+- **Reload and back.** cmd+R reloads, cmd+[ goes back. "Still there after a reload" is judged from
+  the view after the reload.
+- **The browser's own questions** (save this password, translate, allow notifications, restore
+  pages) are not the website. Decline them, never save a password in the browser, and note that
+  they came up.
+- **A clean start.** When a case depends on being signed out or on nothing being stored, use a
+  private window if the plan says so. Do not clear the user's browsing data.
+- **Other tabs and windows are the user's.** Work in the tab of the site under test, and do not
+  follow links that leave the site unless a case says so. Do not close, reload or read other tabs.
+- **What this kind of test does not see.** Errors in the console, failed requests, speed, and how
+  the page looks (colours, spacing, overlap) unless you read images. List these under what was
+  not covered rather than guessing.
 
 ## Running a case
 
@@ -173,8 +204,8 @@ A filled-in one is in `example-plan.md` beside this file.
 ```
 # <what is tested>: end-to-end plan
 
-- App: <the Mac app's name, or the web app's address>
-- Browser: <for a web app>
+- App: <the website's address, or the Mac app's name>
+- Browser: <for a website>
 - Copy: <local | test | staging | real data>
 - Start state: <what must be true before case 1>
 - Never: <what the run must not touch>
